@@ -35,3 +35,9 @@ create policy "Anyone can read the menu"
   for select
   to anon, authenticated
   using (true);
+
+-- 5. The price rule: every dish costs more than 0. The database itself refuses a price
+--    of 0 or less, whatever writes it (Michal's form in n8n or the SQL Editor).
+--    Postgres has no "add constraint if not exists", so drop it first to stay safe to run again.
+alter table public.menu_items drop constraint if exists menu_items_price_positive;
+alter table public.menu_items add constraint menu_items_price_positive check (price > 0);
