@@ -41,3 +41,27 @@ create policy "Anyone can read the menu"
 --    Postgres has no "add constraint if not exists", so drop it first to stay safe to run again.
 alter table public.menu_items drop constraint if exists menu_items_price_positive;
 alter table public.menu_items add constraint menu_items_price_positive check (price > 0);
+
+-- 6. The change notice: when a dish's price changes, Supabase POSTs the old and the new row
+--    (old_record and record) to an n8n workflow, which emails the owner.
+--    Docs: https://supabase.com/docs/guides/database/webhooks
+--    It stays commented out in this file, for two reasons:
+--    - It needs the supabase_functions schema. If it is missing, turn on Database Webhooks once
+--      in the dashboard (Integrations > Database Webhooks > Enable webhooks).
+--    - The real n8n address stays out of this public repo, because anyone who has it
+--      could send fake notices.
+--    To apply it, replace <n8n webhook URL> with the workflow's Production URL from n8n
+--    and run it in the SQL Editor. It is safe to run again.
+--
+-- drop trigger if exists menu_items_price_changed on public.menu_items;
+-- create trigger menu_items_price_changed
+-- after update of price on public.menu_items
+-- for each row
+-- when (old.price is distinct from new.price)
+-- execute function supabase_functions.http_request(
+--   '<n8n webhook URL>',
+--   'POST',
+--   '{"Content-Type":"application/json"}',
+--   '{}',
+--   '5000'
+-- );
